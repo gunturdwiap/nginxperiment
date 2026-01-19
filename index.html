@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Quote Test</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --base: #24273a;
+            --surface0: #363a4f;
+            --text: #cad3f5;
+            --subtext: #a5adcb;
+            --lavender: #b7bdf8;
+            --mauve: #c6a0f6;
+            --blue: #8aadf4;
+            --teal: #8bd5ca;
+            --red: #ed8796;
+            /* Added for error state */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--base);
+            color: var(--text);
+            font-family: "Inter", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            width: 450px;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--lavender);
+            font-weight: 600;
+            margin-bottom: 25px;
+            font-family: "JetBrains Mono", monospace;
+        }
+
+        .quote-card {
+            background: var(--surface0);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #494d64;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: 0.3s ease;
+            min-height: 120px;
+            opacity: 0;
+            transform: translateY(10px);
+            /* Flex setup to center content */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .quote-card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .quote-text {
+            font-size: 1.2rem;
+            line-height: 1.5rem;
+            color: var(--text);
+            margin-bottom: 15px;
+        }
+
+        /* Styling for the error message */
+        .error-message {
+            color: var(--red);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Styling for the fallback image */
+        .fallback-image {
+            max-width: 100%;
+            height: auto;
+            max-height: 100px;
+            /* Constrain size */
+            border-radius: 6px;
+            margin-top: 10px;
+            object-fit: contain;
+        }
+
+        .quote-author {
+            color: var(--subtext);
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        button {
+            margin-top: 25px;
+            background: var(--blue);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: var(--base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+            font-family: "JetBrains Mono", monospace;
+        }
+
+        button:hover {
+            background: var(--teal);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Uhh</h1>
+
+        <div id="quoteCard" class="quote-card">
+            <div id="cardContent">
+                <div class="quote-text">Click the button do stuff.</div>
+                <div class="quote-author"></div>
+                <img id="fallbackImg" class="fallback-image" src="/img/stay-vigil-by-pndora.jpg"
+                    alt="Failed to load quote image" style="display: none;">
+            </div>
+        </div>
+
+        <button onclick="fetchQuote()">Click me</button>
+    </div>
+
+    <script>
+        // Use a placeholder image path here. For this to work in a real scenario, 
+        // this image path must be accessible (e.g., in your /images folder).
+        const FALLBACK_IMG_SRC = "/img/stay-vigil-by-pndora.jpg";
+
+        async function fetchQuote() {
+            const card = document.getElementById("quoteCard");
+            const textEl = card.querySelector(".quote-text");
+            const authorEl = card.querySelector(".quote-author");
+            const imgEl = document.getElementById("fallbackImg");
+
+            // Subtle fade out
+            card.classList.remove("show");
+
+            // Reset elements before fetch
+            textEl.classList.remove("error-message");
+            imgEl.style.display = "none";
+
+            try {
+                // Ensure the API call fails or succeeds based on response status
+                const res = await fetch("api.localhost:8443/quotes/random");
+
+                // Check for HTTP errors (e.g., 404, 500)
+                if (!res.ok) {
+                    throw new Error(`HTTP error! Status: ${res.status}`);
+                }
+
+                const data = await res.json();
+
+                // Successful fetch
+                textEl.textContent = `"${data.quote}"`;
+                authorEl.textContent = `— ${data.author}`;
+
+            } catch (err) {
+                // *** Error Handler ***
+
+                // 1. Display the "failed" message with error styling
+                textEl.textContent = "Uhh, that failed. Here's a cool img instead!";
+                textEl.classList.add("error-message");
+
+                // 2. Hide the author line
+                authorEl.textContent = "";
+
+                // 3. Display the fallback image
+                imgEl.src = FALLBACK_IMG_SRC;
+                imgEl.style.display = "block";
+            }
+
+            // Always fade in after content update, whether success or error
+            setTimeout(() => card.classList.add("show"), 10);
+        }
+
+        // Show initial card
+        setTimeout(() => {
+            document.getElementById("quoteCard").classList.add("show");
+        }, 50);
+    </script>
+
+</body>
+
+</html>

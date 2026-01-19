@@ -1,0 +1,29 @@
+services:
+  nginx:
+    image: nginx:1.29.3
+    ports:
+      - "8080:8080"
+      - "8443:443"
+      - "8010:8010"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    
+  
+  app1:
+    build: .
+    environment:
+      - APP_NAME=APP1
+    
+  app2:
+    build: .
+    environment:
+      - APP_NAME=APP2
+    
+  app3:
+    build: .
+    environment:
+      - APP_NAME=APP3
+    
+
+  
